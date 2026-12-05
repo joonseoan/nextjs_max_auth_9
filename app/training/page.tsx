@@ -1,7 +1,15 @@
 import { getTrainings } from '@/lib/training';
 import { TrainingDataProps } from '../../lib/db';
+import { verifyAuth } from '@/lib/auth';
+import { redirect } from 'next/navigation';
 
 export default async function TrainingPage() {
+  const result = await verifyAuth();
+
+  if (!result.user) {
+    redirect('/');
+  }
+
   const trainingSessions = getTrainings() as TrainingDataProps[];
 
   return (
