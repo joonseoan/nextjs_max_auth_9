@@ -84,3 +84,23 @@ export async function verifyAuth() {
 
   return result;
 }
+
+export async function destroySession() {
+  const { session } = await verifyAuth();
+
+  if (!session) {
+    return {
+      error: 'Unauthorized!'
+    }
+  }
+
+  await lucia.invalidateSession(session.id);
+
+  // set up blank!
+  const sessionCookie = lucia.createBlankSessionCookie();
+  (await cookies()).set(
+    sessionCookie.name,
+    sessionCookie.value,
+    sessionCookie.attributes,
+  )
+}

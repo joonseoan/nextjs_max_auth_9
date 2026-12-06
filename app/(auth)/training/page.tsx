@@ -1,5 +1,12 @@
+// route group!
+// Now this will not add a new segment to the URL path,
+// but will group all these pages together.
+// For instance, it allows us to set up a layout that will apply to all the pages
+// that are in this route group!
+
+
 import { getTrainings } from '@/lib/training';
-import { TrainingDataProps } from '../../lib/db';
+import { TrainingDataProps } from '../../../lib/db';
 import { verifyAuth } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import { io } from 'next/cache';

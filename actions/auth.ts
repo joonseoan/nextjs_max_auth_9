@@ -1,6 +1,6 @@
 'use server';
 
-import { createAuthSession } from "@/lib/auth";
+import { createAuthSession, destroySession } from "@/lib/auth";
 import { UserDataProps } from "@/lib/db";
 import { hashUserPassword, verifyPassword } from "@/lib/hash";
 import { createUser, getUserByEmail } from "@/lib/user";
@@ -93,4 +93,9 @@ export async function auth(mode: string, prevState: AuthErrorProps, formData: Fo
 
   return signup(prevState, formData)
   
+}
+
+export async function logout() {
+  await destroySession();
+  redirect('/');
 }
