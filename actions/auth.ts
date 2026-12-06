@@ -2,8 +2,8 @@
 
 import { createAuthSession } from "@/lib/auth";
 import { UserDataProps } from "@/lib/db";
-import { hashUserPassword } from "@/lib/hash";
-import { createUser } from "@/lib/user";
+import { hashUserPassword, verifyPassword } from "@/lib/hash";
+import { createUser, getUserByEmail } from "@/lib/user";
 import { redirect } from "next/navigation";
 
 export type ErrorProps = {
@@ -11,11 +11,11 @@ export type ErrorProps = {
   password?: string;
 }
 
-export type SignupErrorProps = {
+export type AuthErrorProps = {
   errors?: ErrorProps
 }
 
-export async function signup(prevState: SignupErrorProps, formData: FormData): Promise<SignupErrorProps> {
+export async function signup(prevState: AuthErrorProps, formData: FormData): Promise<AuthErrorProps> {
   const email = formData.get('email')?.toString() || '';
   const password = formData.get('password')?.toString() || '';
 
@@ -57,4 +57,40 @@ export async function signup(prevState: SignupErrorProps, formData: FormData): P
   // redirect('/training');
 
   // return {};
+}
+
+export async function login(prevState: AuthErrorProps, formData: FormData) {
+  const email = formData.get('email')?.toString() || '';
+  const password = formData.get('password')?.toString() || '';  
+  const existingUser = getUserByEmail(email) as UserDataProps;
+
+  if(!existingUser) {
+    return {
+      errors: {
+        email: 'Could not authenticate user, please check your credentials;',
+      }
+    }
+  }
+
+  const isValidPassword = verifyPassword(existingUser.password, password);
+
+  if (!isValidPassword) {
+    return {
+      errors: {
+        password: 'Could not authenticate user, please check your credentials;',
+      }
+    }
+  }
+
+  await createAuthSession(existingUser.id);
+  redirect('/training');
+}
+
+export async function auth(mode: string, prevState: AuthErrorProps, formData: FormData) {
+  if (mode === 'login') {
+    return login(prevState, formData);
+  }
+
+  return signup(prevState, formData)
+  
 }

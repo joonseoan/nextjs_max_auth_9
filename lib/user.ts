@@ -8,3 +8,8 @@ export function createUser(email: string, password: string) {
   // id we just created.
   return result.lastInsertRowid;
 }
+
+export function getUserByEmail(email: string) {
+  return db.prepare('SELECT * FROM users WHERE EMAIL = ?').get(email);
+
+}

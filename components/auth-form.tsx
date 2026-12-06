@@ -2,14 +2,18 @@
 
 import Link from 'next/link';
 import { useActionState } from 'react';
-import { signup } from '@/actions/signup';
-import { SignupErrorProps } from '../actions/signup';
+import { auth } from '@/actions/auth';
+import { AuthErrorProps } from '../actions/auth';
 import { ErrorProps } from 'next/error';
 
-const initialState: SignupErrorProps = {};
+export interface AutoFormProps {
+  mode: string;
+}
 
-export default function AuthForm() {
-  const [actionState, action] = useActionState(signup, initialState);
+const initialState: AuthErrorProps = {};
+
+export default function AuthForm({ mode }: AutoFormProps) {
+  const [actionState, action] = useActionState(auth.bind(null, mode), initialState);
   const errorkeys = Object.keys(actionState.errors || {});
 
   return (
@@ -33,11 +37,12 @@ export default function AuthForm() {
       }
       <p>
         <button type="submit">
-          Create Account
+          {mode === 'login' ? 'Login' : 'Create Account'}
         </button>
       </p>
       <p>
-        <Link href="/">Login with existing account.</Link>
+        {mode === 'signup' && <Link href="/?mode=login">Login with existing account.</Link>}
+        {mode === 'login' && <Link href="/?mode=signup">Create an account.</Link>}        
       </p>
     </form>
   );
